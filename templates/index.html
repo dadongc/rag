@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- RAG查询区域 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-chat-dots"></i> 智能问答
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="loginRequired" class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 请先登录并订阅服务才能使用智能问答功能
+                </div>
+                
+                <div id="subscriptionRequired" class="alert alert-warning d-none">
+                    <i class="bi bi-exclamation-triangle"></i> 您还没有有效的订阅，请先订阅服务
+                    <button class="btn btn-sm btn-warning ms-2" id="subscribeNowBtn">立即订阅</button>
+                </div>
+                
+                <div id="usageLimitReached" class="alert alert-danger d-none">
+                    <i class="bi bi-x-circle"></i> 本月使用次数已达上限，请等待下月重置或续费升级
+                </div>
+                
+                <div id="querySection" class="d-none">
+                    <form id="queryForm">
+                        <div class="mb-3">
+                            <label for="queryInput" class="form-label">请输入您的问题：</label>
+                            <textarea class="form-control" id="queryInput" rows="3" placeholder="例如：前排座椅通风功能在哪一页？"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> 查询
+                        </button>
+                    </form>
+                    
+                    <div id="queryResult" class="mt-4 d-none">
+                        <h6>查询结果：</h6>
+                        <div class="bg-light p-3 rounded" id="resultContent"></div>
+                        <div class="mt-2 text-muted small" id="usageInfo"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- 订阅状态卡片 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-credit-card"></i> 订阅状态
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="noSubscription" class="text-center">
+                    <i class="bi bi-x-circle text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted">暂无订阅</p>
+                    <button class="btn btn-primary" id="createSubscriptionBtn">开始订阅</button>
+                </div>
+                
+                <div id="subscriptionInfo" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>订阅状态：</span>
+                        <span class="badge bg-success" id="subscriptionStatus">有效</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>到期时间：</span>
+                        <span id="expiresAt"></span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>本月使用：</span>
+                        <span id="usageCount"></span>
+                    </div>
+                    <div class="progress mb-3">
+                        <div class="progress-bar" id="usageProgress" role="progressbar"></div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" id="renewSubscriptionBtn">续费</button>
+                        <button class="btn btn-outline-danger" id="cancelSubscriptionBtn">取消订阅</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 价格说明 -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-tag"></i> 服务价格
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <h3 class="text-primary">¥50<small class="text-muted">/月</small></h3>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success"></i> 每月50次查询</li>
+                        <li><i class="bi bi-check-circle text-success"></i> 智能RAG问答</li>
+                        <li><i class="bi bi-check-circle text-success"></i> 24/7技术支持</li>
+                        <li><i class="bi bi-check-circle text-success"></i> 随时取消</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 订阅模态框 -->
+<div class="modal fade" id="subscriptionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">订阅RAG服务</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <h4>月度订阅</h4>
+                    <h2 class="text-primary">¥50<small class="text-muted">/月</small></h2>
+                    <p class="text-muted">每月50次智能问答查询</p>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">选择支付方式：</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="alipay" value="alipay" checked>
+                        <label class="form-check-label" for="alipay">
+                            <i class="bi bi-alipay text-primary"></i> 支付宝
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="paymentMethod" id="wechat" value="wechat">
+                        <label class="form-check-label" for="wechat">
+                            <i class="bi bi-wechat text-success"></i> 微信支付
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary w-100" id="confirmSubscriptionBtn">确认订阅</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/subscription.js') }}"></script>
+{% endblock %}
