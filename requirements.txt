@@ -1,0 +1,11 @@
+flask==2.3.3
+flask-sqlalchemy==3.0.5
+flask-migrate==4.0.5
+flask-cors==4.0.0
+flask-jwt-extended==4.5.3
+alipay-sdk-python==3.7.3
+wechatpay-python==1.2.10
+python-dotenv==1.0.0
+bcrypt==4.0.1
+requests==2.31.0
+APScheduler==3.10.4
